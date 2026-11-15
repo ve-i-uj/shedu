@@ -71,30 +71,30 @@ Tested on Ubuntu 20.04, CentOS 7, Ubuntu 22.04
 
 <a name="deploy"><h2>Deploy</h2></a>
 
-Download the project
+### Install Docker and Compose
+
+This project uses Docker and Docker Compose. You need:
+
+    * Docker version 20.10.21 or newer
+    * Docker Compose V2 version v5.5.1 or newer
+
+If Docker and Docker Compose are not installed (or their versions are lower than required), install them according to the official Docker documentation: [Install Docker Engine](https://docs.docker.com/engine/install/), [Install Docker Compose](https://docs.docker.com/compose/install/).
+
+### Install Dependencies
+
+The project requires the following tools to be installed on the host:
+
+    * make
+    * git
+    * python3
+    * jq
+
+### Download the project
 
 ```bash
 git clone https://github.com/ve-i-uj/shedu
 cd shedu
 git submodule update --init --recursive
-```
-
-### Install Docker and Compose
-
-This project uses Docker, so you need to install [Docker](https://docs.docker.com/desktop/install/linux-install/) and [Docker Compose V2](https://docs.docker.com/compose/install) if they are not installed. You can install them according to the official docker documentation, or [at your own risk] install them using the scripts that come with this project. If both Docker and Docker-compose are installed on the host, you can skip this step.
-
-```bash
-bash scripts/prepare/install_docker.sh
-bash scripts/prepare/install_compose_v2.sh
-```
-
-The user will added to the "docker" group. It need to logout and to login again for changing is applyed.
-
-### Install Dependencies
-
-```bash
-# This script will install make git python3
-./configure
 ```
 
 ### The configuration file
