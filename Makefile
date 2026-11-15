@@ -285,15 +285,19 @@ force_build_kbe: ## [Dev] Build a docker image of compiled KBEngine without usin
 		--force
 
 force_stop_game: ## [Dev] Force stop any game
-	@res=$$(docker container ls --all --filter name=$(KBE_COMPONENT_CONTAINER_NAME) -q); \
-	if [ ! -z "$$res" ]; then \
-		echo $$res | xargs docker container rm --force --volumes; \
+	@if [ -n "$(KBE_COMPONENT_CONTAINER_NAME)" ]; then \
+		res=$$(docker container ls --all --filter name=$(KBE_COMPONENT_CONTAINER_NAME) -q); \
+		if [ ! -z "$$res" ]; then \
+			echo $$res | xargs docker container rm --force --volumes; \
+		fi \
 	fi
 
 force_stop_elk: ## [Dev] Force stop ELK
-	@res=$$(docker container ls --all --filter name=$(ELK_C_NAME_PREFIX) -q); \
-	if [ ! -z "$$res" ]; then \
-		echo $$res | xargs docker container rm --force --volumes; \
+	@if [ -n "$(ELK_C_NAME_PREFIX)" ]; then \
+		res=$$(docker container ls --all --filter name=$(ELK_C_NAME_PREFIX) -q); \
+		if [ ! -z "$$res" ]; then \
+			echo $$res | xargs docker container rm --force --volumes; \
+		fi \
 	fi
 
 -----: ## -----
