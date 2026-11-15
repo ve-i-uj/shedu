@@ -317,7 +317,7 @@ portainer_stop: ## [Dev] Stop Portainer
 	@docker volume rm portainer_data
 
 portainer_open: ## [Dev] Open the Portainer web page (only on local host)
-	@python3 -m webbrowser -t http://localhost:9000
+	@python3 -m webbrowser -t http://0.0.0.0:9000
 
 -----: ## -----
 
