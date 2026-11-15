@@ -235,8 +235,8 @@ print_vars_doc: config_is_ok ## Print documentation of environment variables to 
 	@python3 $(SCRIPTS)/misc/print_env_var_doc.py
 
 check_config: ## Check the configuration file
-	@$(SCRIPTS)/misc/print_configs_vars.sh --only-user-settings
 	@$(SCRIPTS)/misc/check_config.sh $(ROOT_DIR)/.env
+	@$(SCRIPTS)/misc/print_configs_vars.sh --only-user-settings
 
 status: config_is_ok ## Return the game status ("running" or "stopped")
 	@$(SCRIPTS)/misc/get_status.sh
@@ -277,7 +277,7 @@ version: ## [Dev] The current version of the shedu
 
 -----: ## -----
 
-force_build_kbe: ## [Dev] Build a docker image of compiled KBEngine without using of cache
+force_build_kbe: check_config ## [Dev] Build a docker image of compiled KBEngine without using of cache
 	@$(SCRIPTS)/build_kbe_compiled.sh \
 		--kbe-git-commit=$(KBE_GIT_COMMIT) \
         --kbe-compiled-image-name-sha=$(KBE_COMPILED_IMAGE_NAME_SHA) \
