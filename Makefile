@@ -111,8 +111,17 @@ build_game: config_is_ok game_is_not_built kbe_is_built ## Build a kbengine dock
 		docker volume create $(KBE_LOG_VOLUME_NAME); \
 	fi
 
+# Синхронизирует наличие docker-compose.override.yml (монтирование /tmp/kbedump)
+# с переменной DEBUG_TCPDUMP_ON_START.
+tcpdump_volumes: config_is_ok
+	@$(if $(strip $(DEBUG_TCPDUMP_ON_START)), \
+		$(SCRIPTS)/dev/tcpdumps/add_pcap_volumes.sh, \
+		$(SCRIPTS)/dev/tcpdumps/remove_pcap_volumes.sh)
 
-start_game: config_is_ok game_is_not_running game_is_built ## Start the docker containers contained the game and the DB
+tcpdump_clean_pcaps: ## [Dev] Remove all pcap files from /tmp/kbedump
+	@bash scripts/dev/tcpdumps/clean_all_pcaps.sh /tmp/kbedump 
+
+start_game: config_is_ok game_is_not_running game_is_built tcpdump_volumes ## Start the docker containers contained the game and the DB
 	@docker --log-level ERROR \
 		compose \
 		-p $(GAME_COMPOSE_PROJECT_NAME) \
@@ -130,7 +139,7 @@ stop_game: config_is_ok game_is_running ## Stop the docker containers contained 
 		-p $(GAME_COMPOSE_PROJECT_NAME) \
 		rm -f
 
-clean_game: config_is_ok game_is_not_running game_is_built ## Delete the artefacts connected with the project (containers, volumes, docker networks, etc)
+clean_game: config_is_ok tcpdump_clean_pcaps game_is_not_running game_is_built ## Delete the artefacts connected with the project (containers, volumes, docker networks, etc)
 	@if [ ! -z "$$(docker images --filter "reference=$(KBE_ASSETS_IMAGE_NAME)" -q)" ]; then \
 		docker rmi "$(KBE_ASSETS_IMAGE_NAME)"; \
 	fi
@@ -216,7 +225,7 @@ logs_console: config_is_ok ## Show actual log records of the game in the console
 
 -----: ## -----
 
-clean_all: force_stop_game force_stop_elk ## Stop and delete the artefacts of all games (not only the current project)
+clean_all: force_stop_game force_stop_elk tcpdump_clean_pcaps ## Stop and delete the artefacts of all games (not only the current project)
 	@res=$$(docker network ls --filter "name=kbe-net" -q); \
 	if [ ! -z "$$res" ]; then \
 		docker network rm $$res; \

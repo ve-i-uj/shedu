@@ -9,3 +9,4 @@ LABEL maintainer="Aleksei Burov <burov_alexey@mail.ru>"
 
 WORKDIR /opt/enki
 COPY scripts/deploy/start_supervisor.sh start_supervisor.sh
+COPY scripts/deploy/tcpdump_ctl.sh tcpdump_ctl.sh

@@ -50,6 +50,8 @@ WORKDIR /opt/shedu
 COPY data/kbenginexml.data data/kbenginexml.data
 # Точка входа
 COPY scripts/deploy/start_component.sh scripts/deploy/start_component.sh
+# Управление tcpdump (подключается из start_component.sh)
+COPY scripts/deploy/tcpdump_ctl.sh scripts/deploy/tcpdump_ctl.sh
 # Просмотр логов из консоли
 COPY scripts/deploy/tail_logs.sh scripts/deploy/tail_logs.sh
 # Для логов из консоли

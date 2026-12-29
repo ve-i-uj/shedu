@@ -34,6 +34,7 @@ optional_vars=(
     "HEALTHCHECK_INTERVAL"
     "NOT_STOP_DB"
     "KBE_STOP_GRACE_PERIOD"
+    "DEBUG_TCPDUMP_ON_START"
     "PORTAINER_HTTP_HOST"
 )
 
@@ -45,7 +46,7 @@ while IFS= read -r line; do
         ''|\#*) continue ;;
     esac
     all_vars+=( $(echo "$line" | cut -d= -f1) )
-done < configs/example.env
+done < "$PROJECT_DIR/configs/example.env"
 
 config_path="${1:-}"
 
@@ -83,7 +84,6 @@ for var_name in "${all_vars[@]}"; do
 done
 
 if [ ! -z "$KBE_GIT_COMMIT" ]; then
-    log info "Chech KBE_GIT_COMMIT ..."
     bash $SCRIPTS/misc/is_kbe_commit.sh $KBE_GIT_COMMIT
 fi
 

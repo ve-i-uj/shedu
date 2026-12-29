@@ -5,10 +5,12 @@
 
 curr_dir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 source $( realpath "$curr_dir/../log.sh" )
+source "$curr_dir/tcpdump_ctl.sh"
 
 function sigterm_handler()
 {
     log info "SIGTERM is catched"
+    stop_tcpdump_if_running
     log info "Send the \"reqCloseServer\" message to the \"$KBE_COMPONENT_NAME\" component"
     # Здесь отправляется сообщение о завершении работы компонента ::reqCloseServer
     # Дожидаемся ответа и по коду возврата понимаем получилось или нет. Дальше ждём
@@ -36,6 +38,10 @@ function sigterm_handler()
 # сигнала от Docker и отправка сообщения заменяют остановку через Machine в
 # архитектуре KBEngine (т.к. Machine убрана из кластера).
 trap sigterm_handler SIGTERM
+
+# Запускаем tcpdump до проверки GAME_IDLE_START, чтобы дампы шли
+# и в idle-режиме (основной сценарий отладки).
+start_tcpdump_if_needed
 
 if [ ! -z ${GAME_IDLE_START} ]; then
     # Контейнеры запускаются под запуск компонентов под дебагером. Запуск
@@ -69,6 +75,7 @@ while sleep 1; do
   process_1_status=$?
   if [ $process_1_status -ne 0 ]; then
     log info "The component \"$KBE_COMPONENT_NAME\" has been stopped. Exit"
+    stop_tcpdump_if_running
     exit 1
   fi
   log debug "Waiting for a second ..."
