@@ -1,3 +1,21 @@
+# =============================================================================
+# KBEngine Docker image
+#
+# Multi-stage build:
+#   1. kbe_pre_build - minimal base image with git (used by both build and runtime)
+#   2. kbe_compiled  - full build stage: clones KBEngine, installs GCC 5 and
+#                      MySQL client headers, compiles the engine
+#   3. final stage   - slim runtime image: only compiled binaries + resources
+#                      plus runtime library dependencies (libmysqlclient21)
+#
+# Build argument:
+#   COMMIT_SHA - git commit hash of kbengine/kbengine to build
+#
+# Usage:
+#   docker build --build-arg COMMIT_SHA=<sha> -t kbe .
+# =============================================================================
+
+# Stage 1: kbe_pre_build
 FROM ubuntu:20.04 AS kbe_pre_build
 LABEL maintainer="Aleksei Burov <burov_alexey@mail.ru>"
 
@@ -5,34 +23,56 @@ RUN apt update \
     && apt install -y \
     git
 
+# Stage 2: kbe_compiled
 FROM kbe_pre_build AS kbe_compiled
+
 # Download latest sha to be ensure the latest kbe source is up to date.
 ADD https://api.github.com/repos/kbengine/kbengine/git/refs/heads/master /tmp/kbe_version.json
+
+# Clone the KBEngine repository into /opt.
 RUN git clone https://github.com/kbengine/kbengine.git --progress /opt
 
+# Commit hash of the KBEngine revision to build (passed at build time).
 ARG COMMIT_SHA
 WORKDIR /opt
+
+# Check out the requested commit into a dedicated deployment branch.
 RUN git checkout ${COMMIT_SHA} -b kbe-deploy-branch-${COMMIT_SHA}
 
 WORKDIR /opt/kbe/src/
 
-# Для установки GCC 5
+# Add the Ubuntu 16.04 (xenial) repositories to install GCC 5,
+# which is required by this (older) KBEngine version.
+#
+# Install build toolchain (GCC 5), build tools and MySQL client dev headers
+# needed to compile KBEngine.
 RUN echo "deb http://dk.archive.ubuntu.com/ubuntu xenial main" >> /etc/apt/sources.list \
-    && echo "deb http://dk.archive.ubuntu.com/ubuntu xenial universe" >> /etc/apt/sources.list
-RUN apt install gnupg2 -y
-RUN apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 40976EAF437D05B5 3B4FE6ACC0B21F32
-RUN cd /etc/apt \
-    && cp trusted.gpg trusted.gpg.d
+    && echo "deb http://dk.archive.ubuntu.com/ubuntu xenial universe" >> /etc/apt/sources.list \
+    && apt install gnupg2 -y \
+    && apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 40976EAF437D05B5 3B4FE6ACC0B21F32 \
+    && cd /etc/apt \
+    && cp trusted.gpg trusted.gpg.d \
+    && apt update \
+    && apt install -y \
+        gcc g++ g++-5 gcc-5 make git autoconf libtool \
+        libmysqlclient-dev
 
-RUN apt update
-RUN apt install gcc g++ g++-5 gcc-5 make git autoconf libtool \
-    libmysqlclient-dev -y
-
+# Force the compiler to GCC 5 for the KBEngine build.
 ENV CC=gcc-5
 ENV CXX=g++-5
+
+# Compile KBEngine.
 RUN make
 
+# Stage 3: final runtime image
 FROM kbe_pre_build
+
+# Runtime dependency libmysqlclient.so.21 required by dbmgr
+# (the binary is linked against MySQL client 8.0 library).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libmysqlclient21 \
+    && rm -rf /var/lib/apt/lists/*
+
 # Copy only the compiled binary files and the resources
 COPY --from=kbe_compiled /opt/kbe/bin/ /opt/kbengine/kbe/bin/
 COPY --from=kbe_compiled /opt/kbe/res/ /opt/kbengine/kbe/res/

@@ -38,13 +38,6 @@ RUN apt-get update \
     lsof \
     && rm -rf /var/lib/apt/lists/*
 
-# Зависимость libmysqlclient.so.18 для работы DBMgr
-RUN cd /tmp \
-    && wget http://security.ubuntu.com/ubuntu/pool/main/m/mysql-5.5/libmysqlclient18_5.5.62-0ubuntu0.14.04.1_amd64.deb \
-    && wget http://archive.ubuntu.com/ubuntu/pool/main/g/glibc/multiarch-support_2.27-3ubuntu1_amd64.deb \
-    && dpkg -i multiarch-support_2.27-3ubuntu1_amd64.deb \
-    && dpkg -i libmysqlclient18_5.5.62-0ubuntu0.14.04.1_amd64.deb
-
 # Enki и Python нужны для проверки здоровья компонентов
 COPY --from=enki_python /opt/python /opt/python
 COPY --from=enki_python /opt/enki /opt/enki
@@ -76,3 +69,7 @@ COPY .env .env
 
 # Скомпилированный KBEngine
 COPY --from=kbe_compiled /opt/kbengine/kbe/ /opt/kbengine/kbe/
+# Runtime dependency libmysqlclient.so.21 required by dbmgr
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libmysqlclient21 \
+    && rm -rf /var/lib/apt/lists/*
