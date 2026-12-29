@@ -131,14 +131,20 @@ stop_game: config_is_ok game_is_running ## Stop the docker containers contained 
 		rm -f
 
 clean_game: config_is_ok game_is_not_running game_is_built ## Delete the artefacts connected with the project (containers, volumes, docker networks, etc)
-	@docker rmi "$(KBE_ASSETS_IMAGE_NAME)"
-	@docker volume rm $(KBE_DB_VOLUME_NAME)
+	@if [ ! -z "$$(docker images --filter "reference=$(KBE_ASSETS_IMAGE_NAME)" -q)" ]; then \
+		docker rmi "$(KBE_ASSETS_IMAGE_NAME)"; \
+	fi
+	@if [ ! -z "$$(docker volume ls --filter "name=$(KBE_DB_VOLUME_NAME)" -q)" ]; then \
+		docker volume rm $(KBE_DB_VOLUME_NAME); \
+	fi
 	@if [ -z "$$(docker volume ls --filter "name=$(ELK_ES_VOLUME_NAME)" -q)" ]; then \
 		if [ ! -z "$$(docker volume ls --filter "name=$(KBE_LOG_VOLUME_NAME)" -q)" ]; then \
 			docker volume rm $(KBE_LOG_VOLUME_NAME); \
 		fi; \
 	fi
-	@docker rmi "$(PRE_ASSETS_IMAGE_NAME)"; \
+	@if [ ! -z "$$(docker images --filter "reference=$(PRE_ASSETS_IMAGE_NAME)" -q)" ]; then \
+		docker rmi "$(PRE_ASSETS_IMAGE_NAME)"; \
+	fi
 
 -----: ## -----
 
