@@ -50,3 +50,6 @@ debug_db_down: # Stop DB only
 
 telnet_baseapp: # Connect to the Baseapp python console by telnet
 	@$(ROOT_DIR)/scripts/dev/telnet/connect_to_baseapp.sh
+
+telnet_cellapp: # Connect to the Cellapp python console by telnet
+	@$(ROOT_DIR)/scripts/dev/telnet/connect_to_cellapp.sh
