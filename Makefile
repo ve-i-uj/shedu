@@ -305,8 +305,8 @@ force_stop_elk: ## [Dev] Force stop ELK
 portainer_start: ## [Dev] Start Portainer
 	@docker volume create portainer_data
 	@docker run \
-		--rm \
 		-d \
+		--restart unless-stopped \
 		-p 9000:9000 \
 		--name portainer \
 		-v /var/run/docker.sock:/var/run/docker.sock \
@@ -316,8 +316,8 @@ portainer_stop: ## [Dev] Stop Portainer
 	@docker container stop portainer
 	@docker volume rm portainer_data
 
-portainer_open: ## [Dev] Open the Portainer web page (only on local host)
-	@python3 -m webbrowser -t http://0.0.0.0:9000
+portainer_open: ## [Dev] Open the Portainer web page
+	@python3 -m webbrowser -t http://$(PORTAINER_HTTP_HOST):9000
 
 -----: ## -----
 

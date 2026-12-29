@@ -34,6 +34,7 @@ optional_vars=(
     "HEALTHCHECK_INTERVAL"
     "NOT_STOP_DB"
     "KBE_STOP_GRACE_PERIOD"
+    "PORTAINER_HTTP_HOST"
 )
 
 # The example config file contains all necessary variable. Read all variable

@@ -97,3 +97,6 @@ export KBE_DEMO_COCOS_CLIENT_CONTAINER_NAME=kbe-cocos-demo-client
 # компоненты не будут находить друг друга (т.к. у них разный uid). Поэтому
 # создаётся пользователь, от имени которого будут запускаться компоненты.
 export KBE_CONTAINER_USER=kbengine
+
+# Host for Portainer web UI
+export PORTAINER_HTTP_HOST=$PORTAINER_HTTP_HOST
